@@ -1,43 +1,19 @@
-require('dotenv').config();
-const express = require('express');
-const fs = require('fs');
-const { UPLOAD_DIR, OUTPUT_DIR, PORT } = require('./config');
-const videoRoutes = require('./routes/video');
+require('dotenv').config()
+const express = require('express')
+const fs      = require('fs')
+const { UPLOAD_DIR, OUTPUT_DIR, PORT } = require('./config')
+const videoRoutes = require('./routes/video')
 
-const app = express();
+const app = express()
 
-// Ensure required directories exist
-[UPLOAD_DIR, OUTPUT_DIR].forEach((dir) => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-});
+;[UPLOAD_DIR, OUTPUT_DIR].forEach(dir => { if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true }) })
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use('/outputs', express.static(OUTPUT_DIR))
+app.use('/api/video', videoRoutes)
+app.get('/health', (_req, res) => res.json({ status: 'ok' }))
+app.use((err, _req, res, _next) => res.status(err.status || 500).json({ error: err.message || 'Server error' }))
 
-// Serve generated videos
-app.use('/outputs', express.static(OUTPUT_DIR));
-
-// API routes
-app.use('/api/video', videoRoutes);
-
-// Health check
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-// Global error handler
-app.use((err, _req, res, _next) => {
-  console.error('[Server Error]', err);
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal server error',
-  });
-});
-
-const port = PORT || 3000;
-app.listen(port, () => {
-  console.log(`\n🚀 AI Video Pipeline API running on http://localhost:${port}`);
-  console.log(`   API → POST http://localhost:${port}/api/video/generate`);
-  console.log(`   React UI → Run "cd client && npm run dev" (http://localhost:5173)\n`);
-});
-
-module.exports = app;
+app.listen(PORT, () => console.log(`🚀 API on http://localhost:${PORT}`))
+module.exports = app
