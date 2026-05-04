@@ -15,19 +15,22 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve generated videos as static files
+// Serve the UI
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// Serve generated videos
 app.use('/outputs', express.static(OUTPUT_DIR));
 
-// Routes
+// API routes
 app.use('/api/video', videoRoutes);
 
 // Health check
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 // Global error handler
-app.use((err, req, res, next) => {
+app.use((err, _req, res, _next) => {
   console.error('[Server Error]', err);
   res.status(err.status || 500).json({
     error: err.message || 'Internal server error',
@@ -37,8 +40,8 @@ app.use((err, req, res, next) => {
 const port = PORT || 3000;
 app.listen(port, () => {
   console.log(`\n🚀 AI Video Pipeline running on http://localhost:${port}`);
-  console.log(`   POST /api/video/generate  — generate a marketing video`);
-  console.log(`   GET  /health              — health check\n`);
+  console.log(`   UI  → http://localhost:${port}`);
+  console.log(`   API → POST http://localhost:${port}/api/video/generate\n`);
 });
 
 module.exports = app;
