@@ -1,6 +1,5 @@
 require('dotenv').config();
 const express = require('express');
-const path = require('path');
 const fs = require('fs');
 const { UPLOAD_DIR, OUTPUT_DIR, PORT } = require('./config');
 const videoRoutes = require('./routes/video');
@@ -14,9 +13,6 @@ const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-// Serve the UI
-app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Serve generated videos
 app.use('/outputs', express.static(OUTPUT_DIR));
@@ -39,9 +35,9 @@ app.use((err, _req, res, _next) => {
 
 const port = PORT || 3000;
 app.listen(port, () => {
-  console.log(`\n🚀 AI Video Pipeline running on http://localhost:${port}`);
-  console.log(`   UI  → http://localhost:${port}`);
-  console.log(`   API → POST http://localhost:${port}/api/video/generate\n`);
+  console.log(`\n🚀 AI Video Pipeline API running on http://localhost:${port}`);
+  console.log(`   API → POST http://localhost:${port}/api/video/generate`);
+  console.log(`   React UI → Run "cd client && npm run dev" (http://localhost:5173)\n`);
 });
 
 module.exports = app;
